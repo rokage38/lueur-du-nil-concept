@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lueur du Nil redesign</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="claude:search" content="A redesigned homepage concept for Lueur du Nil, an Egyptian-inspired hair care brand. A real-time 3D model of the real bottle travels with the visitor through a liquid-water hero, the brand story, a pinned collection of the three real products with a demo bag, brand photography, reasons to buy and an FAQ. Brand teal and aqua with foam white, the real logo, large serif type, smooth scroll and cursor effects. A luxury beauty landing page prototype.">
+<meta name="claude:search" content="A redesigned homepage concept for Lueur du Nil, an Egyptian-inspired hair care brand. A real-time 3D model of the real bottle travels with the visitor through a liquid-water hero, the brand story, a pinned collection of the three real products with a demo bag, a build-your-ritual picker, brand photography, reasons to buy and an FAQ, in English and Arabic. Brand teal and aqua with foam white, the real logo, large serif type, smooth scroll and cursor effects. A luxury beauty landing page prototype.">
 <link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Bodoni Moda";font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/bodoni.woff2) format("woff2")}
@@ -13,12 +13,15 @@
 @font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/hanken.woff2) format("woff2")}
 @font-face{font-family:"Carlito";font-weight:400;font-display:swap;src:url(fonts/carlito-400.woff2) format("woff2")}
 @font-face{font-family:"Carlito";font-weight:700;font-display:swap;src:url(fonts/carlito-700.woff2) format("woff2")}
+@font-face{font-family:"Noto Naskh Arabic";font-weight:400 700;font-display:swap;src:url(fonts/naskh-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(fonts/plex-ar-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"IBM Plex Sans Arabic";font-weight:500 700;font-display:swap;src:url(fonts/plex-ar-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"Nunito";font-weight:800;font-display:swap;src:url(fonts/nunito-800.woff2) format("woff2")}
 :root{
   /* Layout idea: the brand's own world of water and foam. One 3D bottle, modelled on the real pack, guides the scroll. Single theme by choice. */
   --night:#04222E; --lapis:#0A6C8C; --sapphire:#018CB5; --accent:#8ED8EE; --star:#E8B917; --papyrus:#EEF8FB; --ink:#05212C;
   --mist:rgba(238,248,251,.72); --line:rgba(238,248,251,.17);
-  --display:"Bodoni Moda","Didot","Bodoni MT",Georgia,serif; --body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+  --display:"Bodoni Moda","Noto Naskh Arabic","Didot","Bodoni MT",Georgia,serif; --body:"Hanken Grotesk","IBM Plex Sans Arabic","Helvetica Neue",Arial,sans-serif;
   --gut:clamp(18px,4.5vw,72px); color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0}
@@ -32,6 +35,14 @@ em{font-style:italic}
 .up{position:relative;z-index:6}
 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.14em;margin-bottom:-.14em}.wi{display:inline-block}
 canvas.gl{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+canvas.fx{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+canvas.wave{position:absolute;left:0;top:-55px;width:100%;height:56px;pointer-events:none;z-index:1}
+.story,.collection,.ritual,.gallery,.why,.faq{position:relative}
+/* Arabic: no letter-spacing (it breaks joining), no italics, taller lines */
+.ar *{letter-spacing:0!important}.ar em{font-style:normal}
+.ar h1,.ar h2,.ar h3,.ar .manifesto,.ar summary,.ar .foot-top p,.ar .menu a{line-height:1.35}
+.ar .w{padding-block:.28em;margin-block:-.28em}
+.ar .eyebrow,.ar .role,.ar .r-role,.ar .r-count,.ar .facts,.ar .steps button,.ar .spin-zone span{font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -58,13 +69,14 @@ canvas.gl{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events
 .bag span{display:inline-block;font-variant-numeric:tabular-nums;color:var(--accent)}
 .menu-btn{display:none;font-size:14px;letter-spacing:.04em;border:1px solid var(--line);border-radius:99px;padding:11px 16px;min-height:44px}
 .nav-r{display:flex;align-items:center;gap:8px}
+.lang{font-size:14px;border:1px solid var(--line);border-radius:99px;padding:9px 14px;min-height:40px;white-space:nowrap}
 .menu{position:fixed;inset:0;z-index:68;background:var(--night);display:flex;flex-direction:column;justify-content:center;gap:6px;padding:96px var(--gut) 40px;visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .65s cubic-bezier(.7,0,.2,1),visibility 0s .65s}
 .menu.open{visibility:visible;clip-path:inset(0);transition:clip-path .65s cubic-bezier(.7,0,.2,1)}
 .menu a{font:400 clamp(40px,12vw,64px)/1.12 var(--display);letter-spacing:-.02em;padding:6px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateY(24px);transition:opacity .5s,transform .7s cubic-bezier(.2,.8,.2,1)}
 .menu.open a{opacity:1;transform:none}.menu.open a:nth-child(2){transition-delay:.08s}.menu.open a:nth-child(3){transition-delay:.16s}.menu.open a:nth-child(4){transition-delay:.24s}
 .menu a em{color:var(--accent)}
 .menu small{margin-top:26px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mist)}
-@media (max-width:720px){.links{display:none}.menu-btn{display:inline-block}.bag{padding:11px 16px;min-height:44px}.brand img{height:40px}}
+@media (max-width:720px){.links{display:none}.menu-btn{display:inline-block}.bag{padding:11px 13px;min-height:44px}.lang{min-height:44px;padding:11px 12px}.menu-btn{padding:11px 13px}.nav-r{gap:6px}.brand img{height:40px}}
 @media (max-width:860px){.grain{display:none}}
 html{-webkit-tap-highlight-color:transparent}
 </style>
@@ -76,7 +88,7 @@ html{-webkit-tap-highlight-color:transparent}
   <nav class="links" aria-label="Main">
     <a href="#story">Story</a><a href="#collection">Collection</a><a href="#why">Why Lueur</a><a href="#questions">Questions</a>
   </nav>
-  <div class="nav-r"><a class="bag magnet" href="#collection" aria-live="polite">Bag <span id="bagCount">0</span></a><button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button></div>
+  <div class="nav-r"><a class="bag magnet" href="#collection" aria-live="polite">Bag <span id="bagCount">0</span></a><button class="lang" id="langBtn" type="button" lang="ar" aria-label="Switch language">عربي</button><button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">Menu</button></div>
 </header>
 <div class="menu" id="menu"><a href="#story">Our <em>story</em></a><a href="#collection">The <em>collection</em></a><a href="#why">Why <em>Lueur</em></a><a href="#questions">Questions</a><small>Gleam like a sapphire</small></div>
 
@@ -84,8 +96,9 @@ html{-webkit-tap-highlight-color:transparent}
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:112px var(--gut) 40px;overflow:hidden;
   background:radial-gradient(120% 80% at 72% 40%,rgba(1,140,181,.6),transparent 62%),radial-gradient(60% 50% at 20% 90%,rgba(142,216,238,.16),transparent 70%),linear-gradient(180deg,#021820,var(--night))}
 #river{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero h1{position:relative;z-index:4;font-size:clamp(60px,14.2vw,250px);letter-spacing:-.045em;line-height:.84;margin-left:-.04em}
-.hero h1 .l2{display:block;padding-left:.5em}
+.hero h1{position:relative;z-index:4;font-size:clamp(60px,12.6vw,230px);letter-spacing:-.045em;line-height:.84;margin-inline-start:-.04em}
+.ar .hero h1{line-height:1.3;font-size:clamp(46px,9.2vw,160px);margin-inline-start:0}.ar .hero h1 .l2{padding-inline-start:0}
+.hero h1 .l2{display:block;padding-inline-start:.5em}
 .hero h1 em{font-weight:400;background:linear-gradient(100deg,var(--accent) 0%,#FFFFFF 38%,var(--accent) 52%,#2FB4DC 78%,var(--accent) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;padding-right:.1em}
 @keyframes shine{to{background-position:-220% 0}}
 .hero-bot{display:flex;flex-direction:column;gap:22px;align-items:flex-start;max-width:520px}
@@ -98,7 +111,7 @@ html{-webkit-tap-highlight-color:transparent}
 .btn.ghost{border:1px solid var(--line)}.btn.ghost::before{background:var(--papyrus)}.btn.ghost:hover{color:var(--ink)}
 .btn i{font-style:normal;transition:transform .45s}.btn:hover i{transform:translateX(5px)}
 .facts{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mist)}
-.facts span::before{content:"";display:inline-block;width:6px;height:6px;margin-right:12px;background:var(--star);transform:rotate(45deg) translateY(-2px)}
+.facts span::before{content:"";display:inline-block;width:6px;height:6px;margin-inline-end:12px;background:var(--star);transform:rotate(45deg) translateY(-2px)}
 .stage{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,1.6vw,26px);align-self:center}
 .has3d .stage{display:none}
 /* illustrated bottles: fallback when 3D is unavailable */
@@ -111,7 +124,7 @@ html{-webkit-tap-highlight-color:transparent}
 .bottle .label small{font:500 clamp(5px,.55vw,8px)/1.2 var(--body);letter-spacing:.2em;text-transform:uppercase}
 .bottle.jar{--g1:#C9963A;--g2:#6B4A12;--hi:#FFE2A0;--cap:#0F2A80;--capd:#050F38;aspect-ratio:1/2.05}
 .bottle.cream{--g1:#EFE4CC;--g2:#BFAF8B;--hi:#FFFFFF;--cap:#12308F;--capd:#060F2A;--lab:#12308F;--labink:#F2EADB}
-@media (max-width:860px){.hero{justify-content:flex-start;padding-top:100px;gap:22px}.hero h1{font-size:clamp(60px,18vw,120px)}.hero h1 .l2{padding-left:0}.has3d .hero{padding-bottom:50svh}.has3d .facts{display:none}.hero .cta{flex-wrap:nowrap;gap:8px}.hero .btn{padding:15px 18px;font-size:12px;letter-spacing:.06em;white-space:nowrap}}
+@media (max-width:860px){.hero{justify-content:flex-start;padding-top:100px;gap:22px}.hero h1{font-size:clamp(60px,18vw,120px)}.hero h1 .l2{padding-inline-start:0}.has3d .hero{padding-bottom:50svh}.has3d .facts{display:none}.hero .cta{flex-wrap:nowrap;gap:8px}.hero .btn{padding:15px 18px;font-size:12px;letter-spacing:.06em;white-space:nowrap}}
 </style>
 <main id="top">
 <section class="hero" id="hero">
@@ -130,7 +143,7 @@ html{-webkit-tap-highlight-color:transparent}
 </section>
 
 <style>
-.marquee{border-block:1px solid var(--line);padding:22px 0;overflow:hidden;white-space:nowrap;background:var(--night)}
+.marquee{border-top:1px solid var(--line);direction:ltr;padding:22px 0 72px;overflow:hidden;white-space:nowrap;background:var(--night)}
 .track{display:inline-flex;will-change:transform;font:italic 400 clamp(28px,4.4vw,60px)/1 var(--display)}
 .track span{padding:0 .6em}.track span:nth-child(odd){color:transparent;-webkit-text-stroke:1px rgba(242,234,219,.5)}
 .track span::after{content:"✦";font-style:normal;font-size:.4em;color:var(--star);-webkit-text-stroke:0;margin-left:1.5em;vertical-align:middle}
@@ -195,18 +208,18 @@ html{-webkit-tap-highlight-color:transparent}
 .panel h3{font-size:clamp(36px,5vw,84px);letter-spacing:-.03em}
 .panel .info p{color:var(--mist);max-width:42ch}
 .buy{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;margin-top:8px}
-.price{font:400 clamp(22px,2.2vw,30px)/1 var(--display);font-variant-numeric:tabular-nums}.price small{font:500 12px var(--body);letter-spacing:.18em;color:var(--mist);margin-right:8px}
+.price{font:400 clamp(22px,2.2vw,30px)/1 var(--display);font-variant-numeric:tabular-nums}.price small{font:500 12px var(--body);letter-spacing:.18em;color:var(--mist);margin-inline-end:8px}
 .gword,.steps{display:none}
 .spark{position:fixed;width:6px;height:6px;margin:-3px;background:var(--star);transform:rotate(45deg);pointer-events:none;z-index:96}
 @media (max-width:860px){.panel{grid-template-columns:1fr}}
-.pin3d .collection{height:380vh;padding:0}
+.pin3d .collection{height:380vh;padding:0 0 64px}
 .pin3d .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;padding:96px var(--gut) 30px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:12px 40px;
   background:radial-gradient(60% 70% at 26% 52%,var(--glow,rgba(1,140,181,.55)),transparent 70%);transition:--glow 1s}
 .pin3d .pin-head{grid-column:1/-1}.pin3d .pin-head h2{font-size:clamp(26px,2.6vw,40px);letter-spacing:-.01em}
-.pin3d .count{display:block}.pin3d .note{position:absolute;right:var(--gut);bottom:76px;max-width:34ch;text-align:right;border:0;padding:0;opacity:.7}
+.pin3d .count{display:block}.pin3d .note{position:absolute;inset-inline-end:var(--gut);bottom:76px;max-width:34ch;text-align:end;border:0;padding:0;opacity:.7}
 .pin3d .panels{grid-column:2;position:relative;display:block}
 .pin3d .panel{position:absolute;inset:0;display:flex;align-items:center;gap:clamp(20px,3vw,48px);padding:0;border:0;border-radius:0;background:none;pointer-events:none}
-.pin3d .panel .shot{order:2;flex:none;width:clamp(140px,15vw,240px);margin-left:auto;transform:rotate(4deg) translateY(30px);opacity:0;transition:opacity .5s,transform .9s cubic-bezier(.2,.8,.2,1)}.pin3d .panel.on .shot{opacity:1;transform:rotate(4deg);transition-delay:.45s}
+.pin3d .panel .shot{order:2;flex:none;width:clamp(140px,15vw,240px);margin-inline-start:auto;transform:rotate(4deg) translateY(30px);opacity:0;transition:opacity .5s,transform .9s cubic-bezier(.2,.8,.2,1)}.pin3d .panel.on .shot{opacity:1;transform:rotate(4deg);transition-delay:.45s}
 .pin3d .panel .info>*{opacity:0;transform:translateY(34px);transition:opacity .45s,transform .7s cubic-bezier(.2,.8,.2,1)}
 .pin3d .panel.on{pointer-events:auto}
 .pin3d .panel.on .info>*{opacity:1;transform:none}
@@ -215,14 +228,23 @@ html{-webkit-tap-highlight-color:transparent}
 .pin3d .gword span{position:absolute;left:0;right:0;color:rgba(242,234,219,.055);opacity:0;transform:translateY(-50%) scale(1.06);transition:opacity .8s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .pin3d .gword span.on{opacity:1;transform:translateY(-50%)}
 .pin3d .steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.steps button{text-align:left;padding:14px 0 4px;border-top:1px solid var(--line);position:relative;font:500 12px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--mist);transition:color .4s}
+.steps button{text-align:start;padding:14px 0 4px;border-top:1px solid var(--line);position:relative;font:500 12px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--mist);transition:color .4s}
 .steps button::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:100%;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:0 50%}
 .steps button.on{color:var(--papyrus)}
+.ar .steps button::before{transform-origin:100% 50%}
+.spin-zone{display:none}
+.pin3d .spin-zone{display:flex;position:absolute;z-index:3;inset-inline-start:0;top:16%;bottom:15%;width:50%;align-items:flex-end;justify-content:center;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.pin3d .spin-zone.grab{cursor:grabbing}
+.spin-zone span{display:inline-flex;align-items:center;gap:8px;font:500 11px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--mist);border:1px solid var(--line);border-radius:99px;padding:10px 14px;background:rgba(4,34,46,.5);transition:opacity .5s;animation:nudge 2.4s ease-in-out infinite}
+.spin-zone span::before{content:"\2194";font-size:15px;letter-spacing:0}
+.spin-zone.used span{opacity:0}
+@keyframes nudge{50%{transform:translateX(8px)}}
+@media (min-width:861px){.ar.pin3d .pin{background:radial-gradient(60% 70% at 74% 52%,var(--glow,rgba(1,140,181,.55)),transparent 70%)}}
 @media (max-width:860px){
   .pin3d .pin{grid-template-columns:1fr;padding-top:84px;background:radial-gradient(80% 44% at 50% 30%,var(--glow,rgba(1,140,181,.55)),transparent 72%)}
   .pin3d .panels{grid-column:1}.pin3d .panel{align-items:flex-end;padding-bottom:10px}.pin3d .panel .info{gap:12px}.pin3d .panel h3{font-size:clamp(32px,9vw,48px)}.pin3d .panel .info p{font-size:15px}
   .pin3d .note{display:none}.pin3d .buy{margin-top:0}.pin3d .panel .shot{display:none}
-  .pin3d .collection{height:300vh}.pin3d .pin-head h2{font-size:22px}.role{font-size:11px;letter-spacing:.16em;line-height:1.5}
+  .pin3d .collection{height:300vh}.pin3d .spin-zone{inset-inline:10%;width:auto;top:13%;bottom:auto;height:40%}.pin3d .pin-head h2{font-size:22px}.role{font-size:11px;letter-spacing:.16em;line-height:1.5}
   .pin3d .steps{gap:8px}.steps button{font-size:10px;letter-spacing:.1em;padding:16px 0 10px;min-height:44px}.pin3d .pin{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 }
 </style>
@@ -233,6 +255,7 @@ html{-webkit-tap-highlight-color:transparent}
       <p class="count" aria-hidden="true"><b id="countN">01</b> / 03</p>
       <p class="note">The 3D bottle is a model of the real pack. Photos are the brand’s own.</p>
     </div>
+    <div class="spin-zone" id="spinZone" aria-hidden="true"><span>Drag to turn</span></div>
     <div class="gword" aria-hidden="true"><span class="on">Prepare</span><span>Cleanse</span><span>Condition</span></div>
     <div class="panels" id="panels">
       <article class="panel on">
@@ -256,19 +279,58 @@ html{-webkit-tap-highlight-color:transparent}
 </section>
 
 <style>
-.gallery{padding:clamp(84px,11vw,160px) var(--gut);display:flex;flex-direction:column;gap:clamp(36px,5vw,72px)}
-.gallery h2{font-size:clamp(44px,7.4vw,116px);letter-spacing:-.03em}.gallery h2 em{color:var(--sapphire)}
+.ritual{padding:clamp(84px,11vw,160px) var(--gut);display:flex;flex-direction:column;gap:clamp(32px,4.6vw,64px)}
+.r-head{display:flex;flex-direction:column;gap:20px}
+.r-head h2{font-size:clamp(44px,7.4vw,116px);letter-spacing:-.03em}.r-head h2 em{color:var(--sapphire)}
+.r-sub{max-width:44ch;opacity:.75}
+.r-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.6vw,24px);position:relative}
+.r-card{position:relative;display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:start;padding:14px 14px 22px;border-radius:28px;border:1px solid rgba(5,33,44,.14);background:rgba(255,255,255,.6);color:var(--ink);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s,border-color .4s,background .4s,box-shadow .5s}
+.r-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;transition:filter .5s}
+.r-card .r-n{position:absolute;top:26px;inset-inline-start:26px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--papyrus);font:500 15px/1 var(--body);font-variant-numeric:tabular-nums}
+.r-card .r-tick{position:absolute;top:26px;inset-inline-end:26px;width:38px;height:38px;border-radius:50%;background:var(--sapphire);display:grid;place-items:center;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.r-card .r-tick::after{content:"";width:13px;height:7px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-1px)}
+.r-card .r-role{font:500 12px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--lapis);margin-top:8px;padding-inline:8px}
+.r-card .r-name{font:400 clamp(26px,3vw,44px)/1.05 var(--display);letter-spacing:-.02em;padding-inline:8px}
+.r-card .r-desc{font-size:14px;opacity:.7;padding-inline:8px}
+.r-card.on{border-color:var(--sapphire);background:#fff;box-shadow:0 24px 60px -30px rgba(1,140,181,.6)}
+.r-card.on .r-tick{transform:none}
+.r-card:not(.on){opacity:.55}.r-card:not(.on) img{filter:grayscale(.9)}
+.r-card:hover{transform:translateY(-6px)}
+.r-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 32px;border-top:1px solid rgba(5,33,44,.18);padding-top:clamp(20px,2.4vw,32px)}
+.r-sum{display:flex;align-items:baseline;gap:clamp(18px,3vw,44px);flex-wrap:wrap}
+.r-count{font:500 12px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;opacity:.7}
+.r-total{font:400 clamp(40px,6vw,88px)/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.r-total small{font:500 12px var(--body);letter-spacing:.18em;margin-inline-end:10px;opacity:.6}
+.btn.dark{background:var(--ink);color:var(--papyrus)}.btn.dark::before{background:var(--sapphire)}.btn.dark[disabled]{opacity:.35;pointer-events:none}
+@media (max-width:760px){.r-steps{grid-template-columns:1fr}.r-card{flex-direction:row;align-items:center;gap:14px;padding:12px;border-radius:22px}.r-card img{width:92px;flex:none;border-radius:14px}.r-card .r-n{top:18px;inset-inline-start:18px;width:28px;height:28px;font-size:12px}.r-card .r-tick{top:50%;margin-top:-17px;inset-inline-end:16px;width:34px;height:34px}.r-card .r-txt{gap:6px}.r-card .r-role{margin-top:0;padding:0}.r-card .r-name,.r-card .r-desc{padding:0}.r-card:hover{transform:none}.r-bar .btn{width:100%;justify-content:center}}
+.r-txt{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+</style>
+<section class="ritual day" id="ritual">
+  <div class="r-head"><p class="eyebrow" data-reveal>Your ritual</p><h2 data-split>Build your <em>ritual</em></h2><p class="r-sub" data-reveal>Three steps, in wash order. Tap a step to add or remove it.</p></div>
+  <div class="r-steps" id="rSteps">
+    <button type="button" class="r-card on" aria-pressed="true" data-name="Bond Repair" data-reveal><span class="r-n">1</span><span class="r-tick"></span><img src="assets/bond.jpg" alt="" loading="lazy"><span class="r-txt"><span class="r-role">Prepare</span><span class="r-name">Bond Repair</span><span class="r-desc">Rescue pre-shampoo</span></span></button>
+    <button type="button" class="r-card on" aria-pressed="true" data-name="Ultra Soothing" data-reveal><span class="r-n">2</span><span class="r-tick"></span><img src="assets/shampoo.jpg" alt="" loading="lazy"><span class="r-txt"><span class="r-role">Cleanse</span><span class="r-name">Ultra Soothing</span><span class="r-desc">Shampoo</span></span></button>
+    <button type="button" class="r-card on" aria-pressed="true" data-name="Ultra Nourish" data-reveal><span class="r-n">3</span><span class="r-tick"></span><img src="assets/conditioner.jpg" alt="" loading="lazy"><span class="r-txt"><span class="r-role">Condition</span><span class="r-name">Ultra Nourish</span><span class="r-desc">Conditioner</span></span></button>
+  </div>
+  <div class="r-bar">
+    <div class="r-sum"><span class="r-count" id="rCount">3 steps</span><span class="r-total"><small>EGP</small><b id="rTotal" style="font-weight:400">15,000</b></span></div>
+    <button type="button" class="btn dark magnet" id="rAdd">Add ritual to bag <i>+</i></button>
+  </div>
+</section>
+
+<style>
+.gallery{background:var(--night);padding:clamp(84px,11vw,160px) var(--gut);display:flex;flex-direction:column;gap:clamp(36px,5vw,72px)}
+.gallery h2{font-size:clamp(44px,7.4vw,116px);letter-spacing:-.03em}.gallery h2 em{color:var(--accent)}
 .g-head{display:flex;flex-direction:column;gap:22px}
 .g-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.6vw,24px);align-items:start}
 .g-grid figure{margin:0;display:flex;flex-direction:column;gap:14px}
 .g-grid figure:nth-child(2){margin-top:clamp(24px,7vw,110px)}
-.g-item{border-radius:26px;overflow:hidden;aspect-ratio:2/3;background:#CFE9F2}
+.g-item{border-radius:26px;overflow:hidden;aspect-ratio:2/3;background:#0A4257}
 .g-item img{display:block;width:100%;height:116%;object-fit:cover;transition:scale 1.2s cubic-bezier(.2,.8,.2,1)}
 .g-item:hover img{scale:1.05}
 .g-grid figcaption{display:flex;justify-content:space-between;gap:12px;font-size:13px;letter-spacing:.04em}.g-grid figcaption span{opacity:.6}
 @media (max-width:760px){.g-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--gut)*-1);padding-inline:var(--gut);scrollbar-width:none}.g-grid figure{flex:none;width:74vw;min-width:0;scroll-snap-align:center}.g-grid figure:nth-child(2){margin-top:0}}
 </style>
-<section class="gallery day" id="range">
+<section class="gallery" id="range">
   <div class="g-head"><p class="eyebrow" data-reveal>The range</p><h2 data-split>Seen in its <em>element</em></h2></div>
   <div class="g-grid">
     <figure data-reveal><div class="g-item"><img src="assets/scene-basin.jpg" alt="Bond Repair Rescue Pre-Shampoo on a towel beside a bathroom basin" loading="lazy"></div><figcaption>Bond Repair <span>Rescue pre-shampoo</span></figcaption></figure>
@@ -278,43 +340,51 @@ html{-webkit-tap-highlight-color:transparent}
 </section>
 
 <style>
-.why{padding:clamp(84px,11vw,160px) var(--gut);background:var(--night)}
+.why{padding:clamp(84px,11vw,160px) var(--gut)}
 .sec-head{margin-bottom:clamp(36px,5vw,72px)}
-.sec-head h2{font-size:clamp(44px,7.4vw,116px);letter-spacing:-.03em}.sec-head h2 em{color:var(--accent)}
-.rows{border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:1fr minmax(0,.8fr);gap:8px 40px;align-items:center;padding:clamp(20px,2.6vw,36px) 0;border-bottom:1px solid var(--line);cursor:default}
+.sec-head h2{font-size:clamp(44px,7.4vw,116px);letter-spacing:-.03em}.sec-head h2 em{color:var(--sapphire)}
+.rows{border-top:1px solid rgba(5,33,44,.18)}
+.row{display:grid;grid-template-columns:1fr minmax(0,.8fr);gap:8px 40px;align-items:center;padding:clamp(20px,2.6vw,36px) 0;border-bottom:1px solid rgba(5,33,44,.18);cursor:default}
 .row h3{font-size:clamp(38px,7vw,110px);letter-spacing:-.03em;transition:color .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
-.row p{color:var(--mist);max-width:40ch;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
-.js .rows.hoverable .row h3{color:rgba(242,234,219,.28)}
+.row p{opacity:.75;max-width:40ch;transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.row-img{display:none;grid-column:1/-1;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;margin-top:10px}
+@media (hover:none){.row-img{display:block}}
+.js .rows.hoverable .row h3{color:rgba(5,33,44,.2)}
 .js .rows.hoverable .row p{opacity:0;transform:translateY(12px)}
-.js .rows.hoverable .row.on h3{color:var(--papyrus);transform:translateX(clamp(8px,2vw,32px));font-style:italic}
-.js .rows.hoverable .row.on p{opacity:1;transform:none}
+.js .rows.hoverable .row.on h3{color:var(--ink);transform:translateX(clamp(8px,2vw,32px));font-style:italic}
+.ar.js .rows.hoverable .row.on h3{transform:translateX(calc(clamp(8px,2vw,32px)*-1));font-style:normal}
+.js .rows.hoverable .row.on p{opacity:.8;transform:none}
 .why .end{margin-top:clamp(36px,5vw,64px)}
+.peek{position:fixed;left:0;top:0;z-index:8;width:clamp(200px,21vw,320px);aspect-ratio:3/4;margin:-12% 0 0 28px;border-radius:22px;overflow:hidden;pointer-events:none;opacity:0;scale:.7;rotate:-8deg;transition:opacity .4s,scale .6s cubic-bezier(.2,.8,.2,1),rotate .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 40px 80px -30px rgba(5,33,44,.6)}
+.peek.show{opacity:1;scale:1;rotate:4deg}
+.peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}.peek img.on{opacity:1}
 @media (max-width:860px){.row{grid-template-columns:1fr}}
 </style>
-<section class="why" id="why">
+<section class="why day" id="why">
   <div class="sec-head"><h2 data-split>Why you will <em>love it</em></h2></div>
   <div class="rows" id="rows">
-    <div class="row on"><h3>Exclusivity</h3><p>Inspired by the beauty rituals of ancient Egypt, made in modern clean labs.</p></div>
-    <div class="row"><h3>Visible transformation</h3><p>Hair that looks shinier and feels softer and stronger from the first use.</p></div>
-    <div class="row"><h3>Sensory journey</h3><p>A rich lather, a warm golden tone and a scent that lifts the whole room.</p></div>
+    <div class="row on"><h3>Exclusivity</h3><p>Inspired by the beauty rituals of ancient Egypt, made in modern clean labs.</p><img class="row-img" src="assets/scene-water.jpg" alt="" loading="lazy"></div>
+    <div class="row"><h3>Visible transformation</h3><p>Hair that looks shinier and feels softer and stronger from the first use.</p><img class="row-img" src="assets/scene-hair.jpg" alt="" loading="lazy"></div>
+    <div class="row"><h3>Sensory journey</h3><p>A rich lather, a warm golden tone and a scent that lifts the whole room.</p><img class="row-img" src="assets/scene-basin.jpg" alt="" loading="lazy"></div>
   </div>
-  <p class="end" data-reveal><a class="btn gold magnet" href="#collection">Shop now <i>→</i></a></p>
+  <p class="end" data-reveal><a class="btn dark magnet" href="#collection">Shop now <i>→</i></a></p>
 </section>
+<div class="peek" id="peek" aria-hidden="true"><img src="assets/scene-water.jpg" alt="" loading="lazy"><img src="assets/scene-hair.jpg" alt="" loading="lazy"><img src="assets/scene-basin.jpg" alt="" loading="lazy"></div>
 
 <style>
-.faq{padding:clamp(84px,11vw,160px) var(--gut);display:grid;grid-template-columns:.8fr 1.2fr;gap:40px clamp(32px,6vw,110px);align-items:start}
-.faq h2{font-size:clamp(38px,5.2vw,80px);letter-spacing:-.025em}.faq h2 em{color:var(--sapphire)}
+.faq{background:var(--night);padding:clamp(84px,11vw,160px) var(--gut);display:grid;grid-template-columns:.8fr 1.2fr;gap:40px clamp(32px,6vw,110px);align-items:start}
+.faq h2{font-size:clamp(38px,5.2vw,80px);letter-spacing:-.025em}.faq h2 em{color:var(--accent)}
 .faq-head{display:flex;flex-direction:column;gap:22px;position:sticky;top:110px}
-details{border-bottom:1px solid rgba(11,19,48,.2)}details:first-of-type{border-top:1px solid rgba(11,19,48,.2)}
-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 0;font:400 clamp(21px,2.1vw,30px)/1.2 var(--display)}
+details{border-bottom:1px solid var(--line)}details:first-of-type{border-top:1px solid var(--line)}
+summary:hover{color:var(--accent)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 0;font:400 clamp(21px,2.1vw,30px)/1.2 var(--display);transition:color .4s}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"";flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(11,19,48,.3);background:linear-gradient(currentColor,currentColor) center/14px 1px no-repeat,linear-gradient(currentColor,currentColor) center/1px 14px no-repeat;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+summary::after{content:"";flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(currentColor,currentColor) center/14px 1px no-repeat,linear-gradient(currentColor,currentColor) center/1px 14px no-repeat;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 details[open] summary::after{transform:rotate(135deg)}
-details p{padding:0 60px 28px 0;max-width:58ch;opacity:.8}
-@media (max-width:860px){.faq{grid-template-columns:1fr}.faq-head{position:static}details p{padding-right:0}}
+details p{padding:0 0 28px;padding-inline-end:60px;max-width:58ch;color:var(--mist);overflow:hidden}
+@media (max-width:860px){.faq{grid-template-columns:1fr}.faq-head{position:static}details p{padding-inline-end:0}}
 </style>
-<section class="faq day" id="questions">
+<section class="faq" id="questions">
   <div class="faq-head"><p class="eyebrow" data-reveal>Questions</p><h2 data-split>The questions we hear <em>most</em></h2></div>
   <div data-reveal>
     <details open><summary>How are the products different?</summary><p>Each formula draws on beauty rituals from the palaces of the Nile and is made with natural ingredients, then refined with scientists for salon-grade results.</p></details>
@@ -363,6 +433,86 @@ const G=window.gsap, ST=window.ScrollTrigger, T=window.THREE;
 root.classList.add('js');
 let PX=0, PY=0; addEventListener('pointermove',e=>{PX=e.clientX/innerWidth-.5;PY=e.clientY/innerHeight-.5;},{passive:true});
 
+/* ---------- language (English / Arabic) ---------- */
+let LANG='en'; try{LANG=localStorage.getItem('ldn-lang')||'en';}catch(e){}
+if(location.hash==='#ar') LANG='ar'; if(location.hash==='#en') LANG='en';
+const AR=LANG==='ar';
+const STR=AR?{menu:'القائمة',close:'إغلاق',added:' — تمت الإضافة. هذه سلة تجريبية، والدفع يُربط بمتجرك.',ritual:'تمت إضافة الطقس إلى السلة. هذه سلة تجريبية.',steps:n=>n===0?'لا خطوات':n===1?'خطوة واحدة':n===2?'خطوتان':'3 خطوات'}
+  :{menu:'Menu',close:'Close',added:' added. This is a demo bag; checkout connects to your store.',ritual:'Ritual added to bag. This is a demo bag.',steps:n=>n+(n===1?' step':' steps')};
+if(AR){
+  root.lang='ar'; root.dir='rtl'; root.classList.add('ar');
+  const D={
+    '.links a':['قصتنا','المجموعة','لماذا نحن','أسئلة'],
+    '.menu a':['<em>قصتنا</em>','<em>المجموعة</em>','لماذا <em>نحن</em>','الأسئلة'],'.menu small':'بريقٌ كالياقوت الأزرق',
+    '.bag':'السلة <span id="bagCount">0</span>','.menu-btn':'القائمة',
+    '.hero .eyebrow':'عناية بالشعر مستوحاة من مصر',
+    '.hero h1':'بريقٌ يشبه <span class="l2"><em>الياقوت الأزرق.</em></span>',
+    '.hero-bot > p':'مكوّنات طبيعية وتركيبات بمستوى الصالونات، لبريقٍ نادرٍ وآسرٍ كالحجر الكريم نفسه.',
+    '.hero .cta a':['تسوّق المجموعة <i>←</i>','قصتنا'],
+    '.facts span':['0% سيليكون','0% بارابين','0% سلفات'],
+    '#track span':['بريقٌ كالياقوت الأزرق','التراث يلتقي بالعلم','التزامٌ بالنقاء','لجميع أنواع الشعر'],
+    '.story .eyebrow':'قصتنا',
+    '#manifesto':'بدأت Lueur du Nil من مخطوطات النباتات في مصر القديمة. عملنا مع العلماء لنحوّل تلك الطقوس إلى <em>تركيبات بمستوى الصالونات</em> يمكنك استخدامها في المنزل.',
+    '.pillar h3':['التراث يلتقي بالعلم','التزامٌ بالنقاء','ملاذك للعناية بنفسك'],
+    '.pillar p':['طقوس العناية بالشعر في مصر القديمة، أُعيد بناؤها بتقنية الببتيدات الحديثة.','بلا سلفات قاسية. بلا أصباغ صناعية. مكوّنات من مصادر أخلاقية ولطيفة على البشرة.','يوم غسل الشعر كطقسٍ خاص: دقائق هادئة لك وحدك.'],
+    '.pin-head h2':'<em>المجموعة</em>','.note':'الزجاجة ثلاثية الأبعاد نموذج للعبوة الحقيقية. الصور من العلامة نفسها.',
+    '.spin-zone span':'اسحب للتدوير','.gword span':['تهيئة','تنظيف','ترطيب'],
+    '.panel .role':['تهيئة · ما قبل الشامبو · 300 مل','تنظيف · شامبو · 300 مل','ترطيب · بلسم · 300 مل'],
+    '.panel .info > p:not(.role)':['يُصلح ويقوّي ويرطّب قبل الغسل. 0% سيليكون وبارابين وسلفات. لجميع أنواع الشعر.','يُصلح التلف ويقوّي البصيلات أثناء التنظيف. 0% سيليكون وبارابين وسلفات. لجميع أنواع الشعر.','يُصلح التلف ويقوّي البصيلات، ويترك الشعر ناعمًا ببريق الياقوت. 0% سيليكون وبارابين وسلفات. لجميع أنواع الشعر.'],
+    '.price':['<small>ج.م</small>5,000','<small>ج.م</small>5,000','<small>ج.م</small>5,000'],
+    '.add':['أضف إلى السلة <i>+</i>','أضف إلى السلة <i>+</i>','أضف إلى السلة <i>+</i>'],
+    '.panel figcaption':['العبوة الحقيقية','العبوة الحقيقية','العبوة الحقيقية'],
+    '.ritual .eyebrow':'طقسك','.r-head h2':'اصنع <em>طقسك</em>','.r-sub':'ثلاث خطوات بترتيب الغسل. اضغط على أي خطوة لإضافتها أو إزالتها.',
+    '.r-role':['تهيئة','تنظيف','ترطيب'],'.r-desc':['ما قبل الشامبو','شامبو','بلسم'],
+    '.r-total small':'ج.م','#rAdd':'أضف الطقس إلى السلة <i>+</i>',
+    '.gallery .eyebrow':'المجموعة','.gallery h2':'في <em>عالمها</em>',
+    '.g-grid figcaption span':['ما قبل الشامبو','بلسم','بلسم'],
+    '.why h2':'أسبابٌ <em>لتحبّه</em>','.row h3':['التفرّد','تحوّل ظاهر','رحلة حسّية'],
+    '.row p':['مستوحى من طقوس الجمال في مصر القديمة، ومصنوع في مختبرات حديثة ونظيفة.','شعر يبدو أكثر لمعانًا ويصبح أنعم وأقوى من أول استخدام.','رغوة غنية، ودرجة ذهبية دافئة، وعطر يملأ المكان انتعاشًا.'],
+    '.why .end a':'تسوّق الآن <i>←</i>',
+    '.faq .eyebrow':'أسئلة','.faq h2':'الأسئلة الأكثر <em>تكرارًا</em>',
+    'summary':['بماذا تختلف المنتجات؟','هل تناسب جميع أنواع الشعر؟','متى ألاحظ النتائج؟'],
+    'details p':['كل تركيبة مستوحاة من طقوس الجمال في قصور النيل ومصنوعة من مكوّنات طبيعية، ثم طُوّرت مع العلماء لنتائج بمستوى الصالونات.','نعم. صُمّمت المجموعة لتغذية جميع أنواع الشعر وتوازنها، وهي مناسبة خصوصًا للشعر الجاف أو التالف أو الباهت.','يلاحظ كثير من العملاء لمعانًا وقوة أكثر من أول استخدام. ويتعمّق الإصلاح مع الاستخدام المنتظم.'],
+    '.foot-top p':'اجلب بريق النيل إلى يوم غسل شعرك القادم.','.foot-top a':'تسوّق المجموعة <i>←</i>',
+    '.legal span':['© 2026 Lueur du Nil','الأسعار بالجنيه المصري','روابط التواصل والسياسات تُضاف لاحقًا','تصوّر للصفحة الرئيسية']
+  };
+  for(const sel in D){const v=D[sel];$$(sel).forEach((el,i)=>{const h=Array.isArray(v)?v[i]:v;if(h!=null)el.innerHTML=h;});}
+  $('#rCount').textContent=STR.steps(3);
+}
+(function(){const b=$('#langBtn'); b.textContent=AR?'English':'عربي'; b.lang=AR?'en':'ar';
+  b.addEventListener('click',()=>{const to=AR?'en':'ar'; try{localStorage.setItem('ldn-lang',to);}catch(e){} location.hash=to; location.reload();});})();
+
+/* ---------- bubbles, splashes and water-surface edges ---------- */
+const FX=(function(){
+  const none={burst(){},vel:0}; if(still) return none;
+  const cv=document.createElement('canvas'); cv.className='fx'; cv.setAttribute('aria-hidden','true'); const ctx=cv.getContext&&cv.getContext('2d'); if(!ctx) return none; document.body.appendChild(cv);
+  let W,H; const small=innerWidth<=860, N=small?12:28, bs=[], parts=[], rings=[];
+  function size(){const d=Math.min(devicePixelRatio||1,small?1.5:2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+  size(); addEventListener('resize',size);
+  for(let i=0;i<N;i++){const k=Math.random();bs.push({x:Math.random()*W,y:Math.random()*H,r:2+k*k*9,v:.2+Math.random()*.6,p:Math.random()*6.28});}
+  let mx=-999,my=-999; addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;},{passive:true}); addEventListener('pointerout',()=>{mx=my=-999;});
+  function bub(x,y,r,a){ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fillStyle='rgba(120,200,228,'+(.08*a)+')';ctx.fill();ctx.strokeStyle='rgba(96,186,220,'+(.6*a)+')';ctx.lineWidth=1;ctx.stroke();
+    if(r>3){ctx.beginPath();ctx.arc(x-r*.34,y-r*.34,r*.2,0,6.283);ctx.fillStyle='rgba(255,255,255,'+(.7*a)+')';ctx.fill();}}
+  /* wavy top edge on each section, so every colour change reads as a water surface */
+  const waves=[['#story','#EEF8FB'],['#collection','#04222E'],['#ritual','#EEF8FB'],['#range','#04222E'],['#why','#EEF8FB'],['#questions','#04222E']].map((d,i)=>{const sec=$(d[0]);if(!sec)return null;const c=document.createElement('canvas');c.className='wave';c.setAttribute('aria-hidden','true');sec.insertBefore(c,sec.firstChild);return{sec,c,x:c.getContext('2d'),col:d[1],ph:i*1.9};}).filter(Boolean);
+  function sizeW(){waves.forEach(w=>{w.w=w.sec.clientWidth;w.c.width=w.w;w.c.height=56;});} sizeW(); addEventListener('resize',sizeW);
+  const api={vel:0,burst(x,y,n){for(let i=0;i<(n||14);i++)parts.push({x:x+(Math.random()-.5)*30,y,vx:(Math.random()-.5)*5.5,vy:-1-Math.random()*5,r:2+Math.random()*6,life:1});rings.push({x,y,r:8,life:1});}};
+  let ly=scrollY,t=0;
+  (function loop(){t+=.016;const dy=scrollY-ly;ly=scrollY;api.vel+=(Math.min(Math.abs(dy),50)/50-api.vel)*.12;
+    ctx.clearRect(0,0,W,H);
+    for(const b of bs){b.y-=b.v+dy*(.06+b.r*.035);b.x+=Math.sin(t*1.2+b.p)*.35;
+      const dx=b.x-mx,dz=b.y-my,d2=dx*dx+dz*dz;if(d2<16900){const d=Math.sqrt(d2)||1,f=(130-d)/130*2.4;b.x+=dx/d*f;b.y+=dz/d*f;}
+      if(b.y<-24){b.y=H+24;b.x=Math.random()*W;}else if(b.y>H+24){b.y=-24;b.x=Math.random()*W;}
+      bub(b.x,b.y,b.r,.75);}
+    for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.x+=q.vx;q.y+=q.vy-dy*.5;q.vy=q.vy*.96-.03;q.vx*=.96;q.life-=.013;if(q.life<=0){parts.splice(i,1);continue;}bub(q.x,q.y,q.r*Math.min(1,q.life*1.6),Math.min(1,q.life*1.5));}
+    for(let i=rings.length-1;i>=0;i--){const q=rings[i];q.r+=3.4;q.y-=dy;q.life-=.028;if(q.life<=0){rings.splice(i,1);continue;}ctx.beginPath();ctx.ellipse(q.x,q.y,q.r,q.r*.26,0,0,6.283);ctx.strokeStyle='rgba(96,186,220,'+(.7*q.life)+')';ctx.lineWidth=1.5;ctx.stroke();}
+    for(const w of waves){const r=w.c.getBoundingClientRect();if(r.bottom<-10||r.top>H+10)continue;const x=w.x,a=7+api.vel*14;x.clearRect(0,0,w.w,56);x.beginPath();x.moveTo(0,56);
+      for(let px=0;px<=w.w+16;px+=16)x.lineTo(px,30+Math.sin(px*.0075+t*1.1+w.ph)*a+Math.sin(px*.021-t*1.7+w.ph)*a*.45);
+      x.lineTo(w.w,56);x.closePath();x.fillStyle=w.col;x.fill();}
+    requestAnimationFrame(loop);})();
+  return api;
+})();
+
 /* ---------- bag (demo) ---------- */
 let bag=0, toastT; const toast=$('#toast');
 function spark(x,y){ if(!G||still) return;
@@ -372,8 +522,8 @@ function spark(x,y){ if(!G||still) return;
 $$('.add').forEach(b=>b.addEventListener('click',e=>{
   bag++; const c=$('#bagCount'); c.textContent=bag;
   if(G&&!still) G.fromTo(c,{yPercent:-60,opacity:0},{yPercent:0,opacity:1,duration:.5,ease:'back.out(2)'});
-  spark(e.clientX,e.clientY); if(bottle) bottle.kick();
-  toast.textContent=b.dataset.name+' added. This is a demo bag; checkout connects to your store.';
+  spark(e.clientX,e.clientY); FX.burst(e.clientX,e.clientY,16); if(bottle) bottle.kick();
+  toast.textContent=b.dataset.name+STR.added;
   toast.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toast.classList.remove('show'),3200);
 }));
 
@@ -483,7 +633,7 @@ const init3D=function(){
   const rig=new T.Group(); scene.add(rig); const prods=defs.map((d,i)=>{const m=make(d);m.visible=i===0;rig.add(m);return m;});
 
   /* scroll keyframes: x,y in screen units (-1..1), s = bottle height as a share of the viewport */
-  const Pd={hero:{x:.44,y:-.05,s:.8,rz:-.2,ry:-.3},story:{x:-.72,y:-.06,s:.5,rz:.2,ry:.4},offl:{x:-1.8,y:-.06,s:.5,rz:.6,ry:.9},
+  const Pd={hero:{x:.58,y:-.05,s:.76,rz:-.2,ry:-.3},story:{x:-.72,y:-.06,s:.5,rz:.2,ry:.4},offl:{x:-1.8,y:-.06,s:.5,rz:.6,ry:.9},
     cin:{x:-1.8,y:-.03,s:.72,rz:-.4,ry:-1.2},coll:{x:-.5,y:-.03,s:.72,rz:0,ry:0},cout:{x:-.5,y:2.3,s:.72,rz:0,ry:0},fin:{x:.6,y:-2,s:.5,rz:.6,ry:1},foot:{x:.72,y:.42,s:.42,rz:.22,ry:-.3}};
   const Pm={hero:{x:.12,y:-.54,s:.4,rz:-.16,ry:-.25},story:{x:-2.2,y:-.3,s:.3,rz:-.5,ry:.6},offl:{x:-2.2,y:-.3,s:.3,rz:-.5,ry:.6},
     cin:{x:-2.2,y:.3,s:.36,rz:-.4,ry:-1},coll:{x:0,y:.3,s:.36,rz:0,ry:0},cout:{x:0,y:2.4,s:.36,rz:0,ry:0},fin:{x:.56,y:-2,s:.25,rz:.5,ry:1},foot:{x:.6,y:.6,s:.22,rz:.22,ry:-.3}};
@@ -497,7 +647,7 @@ const init3D=function(){
     keys=[];let prev=-1;raw.forEach(k=>{const a=Math.max(k[0],prev+1);keys.push([a,k[1]]);prev=a;});}
   build(); let lw=innerWidth,lh=innerHeight; addEventListener('resize',()=>{ if(innerWidth!==lw||Math.abs(innerHeight-lh)>140){lw=innerWidth;lh=innerHeight;build();} else {R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();} }); addEventListener('load',build); setTimeout(build,1200); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(build);
   const cur={x:0,y:-2.4,s:.8,rz:.5,ry:2.5}, tgt={}; let live=false, spin=0, shown=0, want=0, kickV=0;
-  const sm=t=>t*t*(3-2*t), off=o=>Math.abs(o.x)>1.6||Math.abs(o.y)>1.6;
+  const sm=t=>t*t*(3-2*t), off=o=>Math.abs(o.x)>1.75||Math.abs(o.y)>1.12+(o.s||.8);
   function target(y){let i=0;while(i<keys.length-2&&y>keys[i+1][0])i++;const a=keys[i],b=keys[i+1];const t=sm(Math.min(1,Math.max(0,(y-a[0])/(b[0]-a[0]))));for(const k in a[1])tgt[k]=a[1][k]+(b[1][k]-a[1][k])*t;}
   const panels=$$('#panels .panel'),ghosts=$$('.gword span'),steps=$$('#steps button'),countN=$('#countN'),pin=$('#pin');
   const glows=['rgba(1,140,181,.55)','rgba(47,180,220,.5)','rgba(142,216,238,.38)'];
@@ -509,12 +659,24 @@ const init3D=function(){
     G.delayedCall(.52,()=>{shown=want;prods.forEach((p,j)=>p.visible=j===want);});}
   steps.forEach((b,i)=>b.addEventListener('click',()=>{const y=c0+(i+.5)/3*(c1-c0); window.__lenis?window.__lenis.scrollTo(y):scrollTo({top:y,behavior:'smooth'});}));
   let px=0,py=0,t0=performance.now(),wasHidden=false;
+  const DIR=root.dir==='rtl'?-1:1;
+  /* drag to turn the bottle in the collection */
+  let uSpin=0,uVel=0,drag=false,dragX=0,lastDrag=0; const zone=$('#spinZone');
+  if(zone){zone.addEventListener('pointerdown',e=>{drag=true;dragX=e.clientX;uVel=0;zone.classList.add('grab','used');try{zone.setPointerCapture(e.pointerId);}catch(_){}});
+    zone.addEventListener('pointermove',e=>{if(!drag)return;const d=(e.clientX-dragX)*.012;dragX=e.clientX;uSpin+=d;uVel=d;lastDrag=performance.now();});
+    const end=()=>{drag=false;zone.classList.remove('grab');lastDrag=performance.now();};zone.addEventListener('pointerup',end);zone.addEventListener('pointercancel',end);}
+  const surf=$('#story'); let below=null,lastSplash=0;
   function frame(now){const y=scrollY,t=(now-t0)/1000; target(y);
     if(live){ if(off(cur)&&off(tgt)){for(const k in tgt)cur[k]=tgt[k];} else for(const k in tgt)cur[k]+=(tgt[k]-cur[k])*.09; }
     const p=(y-c0)/(c1-c0); if(y>c0-vh*.6&&y<c1+vh*1.2){const i=Math.max(0,Math.min(2,Math.floor(p*3)));setProduct(i,off(cur));steps.forEach((b,j)=>b.style.setProperty('--p',Math.max(0,Math.min(1,p*3-j))));} else setProduct(0,true);
     px+=(PX-px)*.06;py+=(PY-py)*.06;kickV*=.92;
-    const hw=HALF*cam.aspect; rig.position.set(cur.x*hw,cur.y*HALF+Math.sin(t*.9)*.03,0); rig.scale.setScalar(cur.s*2*HALF*(1+kickV));
-    rig.rotation.set(py*.25,cur.ry+spin+px*.7+Math.sin(t*.45)*.18,cur.rz+px*-.06);
+    if(!drag){uSpin+=uVel;uVel*=.94;if(now-lastDrag>2200){const home=Math.round(uSpin/6.2832)*6.2832;uSpin+=(home-uSpin)*.05;}}
+    const hw=HALF*cam.aspect; rig.position.set(cur.x*DIR*hw,cur.y*HALF+Math.sin(t*.9)*.03,0); rig.scale.setScalar(cur.s*2*HALF*(1+kickV));
+    rig.rotation.set(py*.25,cur.ry*DIR+spin+uSpin+px*.7+Math.sin(t*.45)*.18,cur.rz*DIR+px*-.06);
+    /* splash when the bottle breaks the water surface at the top of the story section */
+    if(surf&&live){const line=surf.getBoundingClientRect().top-26,by=innerHeight*(.5-cur.y/2),bx=innerWidth*(.5+cur.x*DIR/2),isBelow=by>line;
+      if(below!==null&&isBelow!==below&&line>40&&line<innerHeight-20&&Math.abs(cur.x)<1.1&&now-lastSplash>700){lastSplash=now;FX.burst(bx,line,26);kickV=.05;}
+      below=isBelow;}
     const hidden=off(cur)&&off(tgt); if(!hidden||!wasHidden) R.render(scene,cam); wasHidden=hidden; requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
   bottle={start(){live=true;},kick(){kickV=.07;},rebuild:build};
@@ -524,9 +686,22 @@ try{init3D();}catch(e){bottle=null;root.classList.remove('has3d','pin3d');$$('ca
 /* ---------- pillars spotlight ---------- */
 $$('.pillar').forEach(p=>p.addEventListener('pointermove',e=>{const b=p.getBoundingClientRect();p.style.setProperty('--mx',(e.clientX-b.left)+'px');p.style.setProperty('--my',(e.clientY-b.top)+'px');}));
 /* ---------- why rows ---------- */
-if(fine){const rows=$('#rows');rows.classList.add('hoverable');$$('.row',rows).forEach(r=>r.addEventListener('pointerenter',()=>{$$('.row',rows).forEach(o=>o.classList.toggle('on',o===r));}));}
+if(fine){const rows=$('#rows'),peek=$('#peek'),pim=$$('img',peek),rr=$$('.row',rows);rows.classList.add('hoverable');
+  rr.forEach((r,i)=>r.addEventListener('pointerenter',()=>{rr.forEach(o=>o.classList.toggle('on',o===r));pim.forEach((m,j)=>m.classList.toggle('on',j===i));peek.classList.add('show');}));
+  rows.addEventListener('pointerleave',()=>peek.classList.remove('show'));
+  let kx=0,ky=0,tx=0,ty=0;addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;},{passive:true});
+  (function f(){kx+=(tx-kx)*.14;ky+=(ty-ky)*.14;peek.style.transform='translate3d('+kx+'px,'+ky+'px,0)';requestAnimationFrame(f);})();}
+
+/* ---------- build your ritual ---------- */
+(function(){const cards=$$('#rSteps .r-card'),tot=$('#rTotal'),cnt=$('#rCount'),add=$('#rAdd');if(!add)return;let shownT=15000;
+  function upd(){const n=cards.filter(c=>c.classList.contains('on')).length,to=n*5000;cnt.textContent=STR.steps(n);add.disabled=!n;
+    if(G&&!still){const o={v:shownT};G.to(o,{v:to,duration:.7,ease:'power3.out',onUpdate:()=>{tot.textContent=Math.round(o.v).toLocaleString('en-US');}});}else tot.textContent=to.toLocaleString('en-US');shownT=to;}
+  cards.forEach(c=>c.addEventListener('click',e=>{const on=c.classList.toggle('on');c.setAttribute('aria-pressed',on);if(on)FX.burst(e.clientX,e.clientY,8);upd();}));
+  add.addEventListener('click',e=>{const n=cards.filter(c=>c.classList.contains('on')).length;if(!n)return;bag+=n;const c=$('#bagCount');c.textContent=bag;
+    if(G&&!still)G.fromTo(c,{yPercent:-60,opacity:0},{yPercent:0,opacity:1,duration:.5,ease:'back.out(2)'});
+    FX.burst(e.clientX,e.clientY,26);toast.textContent=STR.ritual;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),3200);});})();
 const mBtn=$('#menuBtn'), menu=$('#menu');
-function setMenu(o){menu.classList.toggle('open',o);mBtn.setAttribute('aria-expanded',o);mBtn.textContent=o?'Close':'Menu';document.body.style.overflow=o?'hidden':'';if(o)$('#nav').classList.remove('hide');}
+function setMenu(o){menu.classList.toggle('open',o);mBtn.setAttribute('aria-expanded',o);mBtn.textContent=o?STR.close:STR.menu;document.body.style.overflow=o?'hidden':'';if(o)$('#nav').classList.remove('hide');}
 mBtn.addEventListener('click',()=>setMenu(!menu.classList.contains('open')));
 $$('a',menu).forEach(a=>a.addEventListener('click',()=>setMenu(false)));
 addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
@@ -573,6 +748,12 @@ setTimeout(()=>{ if(ld.parentNode){ld.remove();G.set(heroWords,{yPercent:0});G.s
 $$('[data-split]').forEach(el=>{ if(el.closest('.hero')) return; G.from(split(el),{yPercent:115,duration:1.2,ease:'expo.out',stagger:.07,scrollTrigger:{trigger:el,start:'top 86%'}}); });
 $$('[data-reveal]').forEach(el=>G.from(el,{y:40,opacity:0,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%'}}));
 
+/* ---------- animated FAQ ---------- */
+$$('details').forEach(d=>{const sm=$('summary',d),body=$('p',d);sm.addEventListener('click',e=>{e.preventDefault();
+  if(d.open){G.to(body,{height:0,paddingBottom:0,opacity:0,duration:.45,ease:'power2.inOut',onComplete:()=>{d.open=false;G.set(body,{clearProps:'all'});}});}
+  else{$$('details[open]').forEach(o=>{if(o!==d){const b=$('p',o);G.to(b,{height:0,paddingBottom:0,opacity:0,duration:.4,ease:'power2.inOut',onComplete:()=>{o.open=false;G.set(b,{clearProps:'all'});}});}});
+    d.open=true;G.from(body,{height:0,paddingBottom:0,opacity:0,duration:.6,ease:'power3.out',clearProps:'all'});}});});
+
 /* ---------- manifesto word scrub ---------- */
 const mw=split($('#manifesto')); $$('#manifesto .w').forEach(w=>w.style.overflow='visible');
 G.fromTo(mw,{opacity:.14},{opacity:1,stagger:.08,ease:'none',scrollTrigger:{trigger:'#manifesto',start:'top 80%',end:'bottom 50%',scrub:.6}});
@@ -594,7 +775,7 @@ if(fine){
   const cur=$('.cursor'), cx=G.quickTo(cur,'x',{duration:.35,ease:'power3'}), cy=G.quickTo(cur,'y',{duration:.35,ease:'power3'});
   addEventListener('pointermove',e=>{cur.classList.add('on');cx(e.clientX);cy(e.clientY);});
   document.addEventListener('pointerleave',()=>cur.classList.remove('on'));
-  $$('a,button,summary,.pillar').forEach(el=>{el.addEventListener('pointerenter',()=>cur.classList.add('big'));el.addEventListener('pointerleave',()=>cur.classList.remove('big'));});
+  $$('a,button,summary,.pillar,.spin-zone').forEach(el=>{el.addEventListener('pointerenter',()=>cur.classList.add('big'));el.addEventListener('pointerleave',()=>cur.classList.remove('big'));});
   $$('.magnet').forEach(m=>{const mx=G.quickTo(m,'x',{duration:.5,ease:'elastic.out(1,.5)'}),my=G.quickTo(m,'y',{duration:.5,ease:'elastic.out(1,.5)'});
     m.addEventListener('pointermove',e=>{const b=m.getBoundingClientRect();mx((e.clientX-b.left-b.width/2)*.3);my((e.clientY-b.top-b.height/2)*.4);});
     m.addEventListener('pointerleave',()=>{mx(0);my(0);});});
